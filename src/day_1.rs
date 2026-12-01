@@ -26,5 +26,8 @@ pub fn run(input: String) {
     .map(|(v, _)| *v)
     .product::<u32>();
 
+  let low_3 = tuples.iter().take(3).map(|(v, _)| *v).product::<u32>();
+
   println!("Top 3: {top_3}");
+  println!("Low 3: {low_3}");
 }
