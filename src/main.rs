@@ -4,17 +4,22 @@ mod cli;
 mod day_1;
 
 fn main() {
-  let day = cli::Cli::parse().day;
+  let cli = cli::Cli::parse();
 
-  if !(1..=12).contains(&day) {
+  if !(1..=12).contains(&cli.day) {
     panic!("Day must be between 1 and 22");
   }
 
-  let input =
-    std::fs::read_to_string(format!("./data/{}.txt", day)).expect("Failed to read input file");
+  let path = if cli.test {
+    format!("./data/{}-test.txt", cli.day)
+  } else {
+    format!("./data/{}.txt", cli.day)
+  };
 
-  match day {
+  let input = std::fs::read_to_string(path).expect("Failed to read input file");
+
+  match cli.day {
     1 => day_1::run(input),
-    _ => panic!("Day {} is not implemented yet", day),
+    day => panic!("Day {} is not implemented yet", day),
   }
 }
