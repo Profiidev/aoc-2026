@@ -2,6 +2,7 @@ use clap::Parser;
 
 mod cli;
 mod day_1;
+mod day_2;
 
 fn main() {
   let cli = cli::Cli::parse();
@@ -20,6 +21,7 @@ fn main() {
 
   match cli.day {
     1 => day_1::run(input),
+    2 => day_2::run(input),
     day => panic!("Day {} is not implemented yet", day),
   }
 }
