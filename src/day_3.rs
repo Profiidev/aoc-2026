@@ -5,6 +5,7 @@ pub fn run(input: String) {
     .collect::<Vec<Vec<bool>>>();
 
   let mut squares = 0;
+  let mut squares_2 = 0;
 
   for i in 0..map.len() {
     for j in 0..map[i].len() {
@@ -13,6 +14,25 @@ pub fn run(input: String) {
       }
 
       for k in i + 1..map.len() {
+        for l in 0..=j {
+          if !map[k][l] {
+            continue;
+          }
+
+          let dist_i = k - i;
+          let dist_j = j - l;
+
+          if i + dist_j < map.len()
+            && j + dist_i < map[i].len()
+            && k + dist_j < map.len()
+            && l + dist_i < map[i].len()
+            && map[i + dist_j][j + dist_i]
+            && map[k + dist_j][l + dist_i]
+          {
+            squares_2 += 1;
+          }
+        }
+
         if !map[k][j] {
           continue;
         }
@@ -27,4 +47,5 @@ pub fn run(input: String) {
   }
 
   println!("Total squares found: {}", squares);
+  println!("Total squares found (2): {}", squares_2);
 }
