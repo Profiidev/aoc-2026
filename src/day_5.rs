@@ -43,8 +43,13 @@ pub fn run(input: String) {
     }
   }
 
+  all_combinations(&btns, false);
+  all_combinations(&btns, true);
+}
+
+fn all_combinations(btns: &[Btn], max_4_digit: bool) {
   let mut seen = HashSet::new();
-  all_combinations(&btns, &mut seen, 0, 3);
+  all_combinations_inner(btns, &mut seen, 0, 3, max_4_digit);
   let mut seen = seen.into_iter().map(|(v, _)| v).collect::<Vec<u32>>();
   seen.sort_unstable();
   seen.dedup();
@@ -52,13 +57,14 @@ pub fn run(input: String) {
   println!("Sum of all unique values: {}", sum);
 }
 
-fn all_combinations(
+fn all_combinations_inner(
   btns: &[Btn],
-  seen: &mut HashSet<(u32, usize)>,
+  seen: &mut HashSet<(u32, isize)>,
   current: u32,
-  max_depth: usize,
+  max_depth: isize,
+  max_4_digit: bool,
 ) {
-  if max_depth == 0 {
+  if max_depth == 0 && !max_4_digit {
     return;
   }
 
@@ -78,8 +84,12 @@ fn all_combinations(
       Btn::Bksp => current / 10,
     };
 
-    if seen.insert((new_value, max_depth)) {
-      all_combinations(btns, seen, new_value, max_depth - 1);
+    if new_value.to_string().len() > 4 && max_4_digit {
+      continue;
+    }
+
+    if seen.insert((new_value, if max_4_digit { 0 } else { max_depth })) {
+      all_combinations_inner(btns, seen, new_value, max_depth - 1, max_4_digit);
     }
   }
 }
