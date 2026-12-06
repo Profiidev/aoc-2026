@@ -128,4 +128,51 @@ pub fn run(input: String) {
   }
 
   println!("Center: {}", map[edge_length / 2][edge_length / 2]);
+
+  let n = edge_length;
+  let mut pos = HashMap::with_capacity(n * n);
+  for (x, col) in map.iter().enumerate() {
+    for (y, &id) in col.iter().enumerate() {
+      pos.insert(id, (x as isize, y as isize));
+    }
+  }
+
+  let (c1x, c1y) = pos[&1];
+  let (c2x, c2y) = pos[&2];
+  let (c3x, c3y) = pos[&3];
+
+  let n_i = n as isize;
+  let transform = |x: isize, y: isize, mode: usize| -> (isize, isize) {
+    match mode {
+      0 => (x, y),
+      1 => (n_i - 1 - y, x),
+      2 => (n_i - 1 - x, n_i - 1 - y),
+      3 => (y, n_i - 1 - x),
+      4 => (n_i - 1 - x, y),
+      5 => (x, n_i - 1 - y),
+      6 => (y, x),
+      7 => (n_i - 1 - y, n_i - 1 - x),
+      _ => unreachable!(),
+    }
+  };
+
+  let (mode, dx, dy) = (0..8)
+    .find_map(|m| {
+      let (t1x, t1y) = transform(c1x, c1y, m);
+      let (dx, dy) = (47 - t1x, 30 - t1y);
+
+      let (t2x, t2y) = transform(c2x, c2y, m);
+      let (t3x, t3y) = transform(c3x, c3y, m);
+
+      if (t2x + dx, t2y + dy) == (29, 59) && (t3x + dx, t3y + dy) == (56, 35) {
+        Some((m, dx, dy))
+      } else {
+        None
+      }
+    })
+    .expect("No symmetry + translation matched IDs 1, 2, 3");
+
+  let (x_2026_current, y_2026_current) = pos[&2026];
+  let (tx, ty) = transform(x_2026_current, y_2026_current, mode);
+  println!("2026: ({},{})", tx + dx, ty + dy);
 }
