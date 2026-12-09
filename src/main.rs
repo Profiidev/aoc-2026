@@ -9,6 +9,7 @@ mod day_5;
 mod day_6;
 mod day_7;
 mod day_8;
+mod day_9;
 
 fn main() {
   let cli = cli::Cli::parse();
@@ -34,6 +35,7 @@ fn main() {
     6 => day_6::run(input),
     7 => day_7::run(input),
     8 => day_8::run(input),
+    9 => day_9::run(input),
     day => panic!("Day {} is not implemented yet", day),
   }
 }
