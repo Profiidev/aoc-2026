@@ -1,4 +1,4 @@
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Trace {
   Broken,
   Damaged,
@@ -8,6 +8,123 @@ enum Trace {
   BottomRight,
   TopLeft,
   TopRight,
+}
+
+const PIPES: [Trace; 6] = [
+  Trace::Vertical,
+  Trace::Horizontal,
+  Trace::BottomRight,
+  Trace::BottomLeft,
+  Trace::TopRight,
+  Trace::TopLeft,
+];
+
+impl Trace {
+  fn connections(self) -> [bool; 4] {
+    // [top, bottom, left, right]
+    match self {
+      Trace::Vertical => [true, true, false, false],
+      Trace::Horizontal => [false, false, true, true],
+      Trace::BottomRight => [false, true, false, true],
+      Trace::BottomLeft => [false, true, true, false],
+      Trace::TopRight => [true, false, false, true],
+      Trace::TopLeft => [true, false, true, false],
+      Trace::Broken | Trace::Damaged => [false, false, false, false],
+    }
+  }
+}
+
+fn is_compatible(grid: &[Vec<Trace>], y: usize, x: usize, trace: Trace) -> bool {
+  let c = trace.connections();
+  let dirs: [(isize, isize, usize, usize); 4] = [
+    (-1, 0, 0, 1), // top <-> bottom
+    (1, 0, 1, 0),  // bottom <-> top
+    (0, -1, 2, 3), // left <-> right
+    (0, 1, 3, 2),  // right <-> left
+  ];
+
+  for (dy, dx, dir, opp) in dirs {
+    let ny = y as isize + dy;
+    let nx = x as isize + dx;
+    let neighbor = if ny >= 0
+      && (ny as usize) < grid.len()
+      && nx >= 0
+      && (nx as usize) < grid[0].len()
+    {
+      grid[ny as usize][nx as usize]
+    } else {
+      Trace::Broken
+    };
+
+    if neighbor != Trace::Damaged && c[dir] != neighbor.connections()[opp] {
+      return false;
+    }
+  }
+  true
+}
+
+fn loop_len(grid: &[Vec<Trace>], sy: usize, sx: usize) -> usize {
+  let (mut y, mut x) = (sy, sx);
+  let mut from: Option<usize> = None;
+  let mut count = 0;
+
+  loop {
+    let cell = grid[y][x];
+    if matches!(cell, Trace::Damaged | Trace::Broken) {
+      return 0;
+    }
+    count += 1;
+
+    let c = cell.connections();
+    let dir = (0..4).find(|&d| c[d] && Some(d) != from).unwrap();
+    match dir {
+      0 => {
+        y -= 1;
+        from = Some(1);
+      }
+      1 => {
+        y += 1;
+        from = Some(0);
+      }
+      2 => {
+        x -= 1;
+        from = Some(3);
+      }
+      3 => {
+        x += 1;
+        from = Some(2);
+      }
+      _ => unreachable!(),
+    }
+
+    if (y, x) == (sy, sx) {
+      return count;
+    }
+  }
+}
+
+fn complete(grid: &mut [Vec<Trace>], total_cells: usize) -> bool {
+  let Some((y, x)) = (0..grid.len())
+    .flat_map(|y| (0..grid[y].len()).map(move |x| (y, x)))
+    .find(|&(y, x)| grid[y][x] == Trace::Damaged)
+  else {
+    return false;
+  };
+
+  for pipe in PIPES {
+    if is_compatible(grid, y, x, pipe) {
+      grid[y][x] = pipe;
+      let len = loop_len(grid, y, x);
+      if len == total_cells {
+        return true;
+      }
+      if len == 0 && complete(grid, total_cells) {
+        return true;
+      }
+      grid[y][x] = Trace::Damaged;
+    }
+  }
+  false
 }
 
 pub fn run(input: String) {
@@ -187,4 +304,30 @@ pub fn run(input: String) {
   }
 
   println!("Sum: {}", sum);
+
+  let total_cells = grid
+    .iter()
+    .flatten()
+    .filter(|&&cell| cell != Trace::Broken)
+    .count();
+  complete(&mut grid, total_cells);
+
+  let mut sum2 = 0;
+  for (y, row) in grid.iter().enumerate() {
+    for (x, cell) in row.iter().enumerate() {
+      let base = match cell {
+        Trace::Broken | Trace::Damaged => 0,
+        Trace::Vertical => 2,
+        Trace::Horizontal => 3,
+        Trace::BottomRight => 5,
+        Trace::BottomLeft => 7,
+        Trace::TopRight => 11,
+        Trace::TopLeft => 13,
+      };
+
+      sum2 += base * (1 + y + (1000 * x));
+    }
+  }
+
+  println!("Sum 2: {}", sum2);
 }
