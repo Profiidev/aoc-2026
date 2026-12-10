@@ -2,6 +2,7 @@ use clap::Parser;
 
 mod cli;
 mod day_1;
+mod day_10;
 mod day_2;
 mod day_3;
 mod day_4;
@@ -36,6 +37,7 @@ fn main() {
     7 => day_7::run(input),
     8 => day_8::run(input),
     9 => day_9::run(input),
+    10 => day_10::run(input),
     day => panic!("Day {} is not implemented yet", day),
   }
 }
