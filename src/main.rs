@@ -4,6 +4,7 @@ mod cli;
 mod day_1;
 mod day_10;
 mod day_11;
+mod day_12;
 mod day_2;
 mod day_3;
 mod day_4;
@@ -40,6 +41,7 @@ fn main() {
     9 => day_9::run(input),
     10 => day_10::run(input),
     11 => day_11::run(input),
+    12 => day_12::run(input),
     day => panic!("Day {} is not implemented yet", day),
   }
 }
